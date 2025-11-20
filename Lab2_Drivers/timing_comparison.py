@@ -24,8 +24,8 @@ import sys
 from datetime import datetime
 
 # Configuration - Modify these values according to your setup
-USB_PORT = "COM3"          # Change to your ST-Link COM port
-ESP_IP = "192.168.1.100"   # Change to your ESP01 IP address
+USB_PORT = "/dev/ttyACM0"          # Change to your ST-Link COM port
+ESP_IP = "192.168.4.1"   # Change to your ESP01 IP address
 ESP_PORT = 2323            # Telnet port for esp-link
 
 def usb_thread():
@@ -55,9 +55,11 @@ def wifi_thread():
     while True:
         try:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(5)
+            sock.settimeout(10)  # Increased timeout for connection
             sock.connect((ESP_IP, ESP_PORT))
             print(f"[WiFi] Connected to {ESP_IP}:{ESP_PORT}")
+            
+            sock.settimeout(None)  # Set to blocking mode after connection
             
             while True:
                 data = sock.recv(1024)
@@ -66,6 +68,7 @@ def wifi_thread():
                     readable_time = datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]
                     print(f"[WiFi] {readable_time} ({timestamp:.6f}): {data.decode().strip()}")
                 else:
+                    print(f"[WiFi] Connection closed by remote host, reconnecting...")
                     break
                     
         except socket.timeout:
