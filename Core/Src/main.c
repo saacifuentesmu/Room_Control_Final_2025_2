@@ -30,6 +30,8 @@
 #include "ssd1306.h"
 #include "ssd1306_fonts.h"
 
+#include "img_bitmap.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -189,8 +191,10 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   // Clear the display
   ssd1306_Fill(Black);
-  write_to_oled("Hello, 4100901!", White, 17, 17);
+  write_to_oled("Hello, 4100901!", White, 7, 7);
   printf("Hello, 4100901!\r\n");
+  ssd1306_DrawBitmap(0, 0, logo_bitmap, LOGO_WIDTH, LOGO_HEIGHT, White);
+  ssd1306_UpdateScreen();
   while (1) {
     heartbeat(); // Call the heartbeat function to toggle the LED
 
